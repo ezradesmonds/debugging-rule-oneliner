@@ -34,7 +34,36 @@ def candidate_paths():
     return paths
 
 
-def main():
+def check_entry():
+    """Validate the entry line against the gate without writing any file.
+
+    Gate: 1-200 chars, single line, valid UTF-8. Exit 0 on pass,
+    non-zero with a stderr message on fail.
+    """
+    line = LINE.strip()
+    if not (1 <= len(line) <= 200):
+        print(f"entry line is {len(line)} chars, must be 1-200", file=sys.stderr)
+        return 1
+    if "\n" in line or "\r" in line:
+        print("entry line must be a single line", file=sys.stderr)
+        return 1
+    try:
+        line.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        print(f"entry line is not valid UTF-8: {exc}", file=sys.stderr)
+        return 1
+    print(
+        f"gate ok: {len(line)} chars, single line, valid UTF-8 "
+        f"(1-200 chars, single line, valid UTF-8)"
+    )
+    return 0
+
+
+def main(argv=None):
+    if argv is None:
+        argv = sys.argv[1:]
+    if argv == ["--check"]:
+        return check_entry()
     line = LINE.strip()
     if not (1 <= len(line) <= 200):
         print(f"entry line is {len(line)} chars, must be 1-200", file=sys.stderr)
